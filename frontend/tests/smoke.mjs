@@ -15,7 +15,7 @@ const temp = await mkdtemp(join(tmpdir(), 'neural-ui-'))
 const base = 'http://127.0.0.1:' + port
 const child = spawn(process.env.PYTHON_BIN || 'python', ['-m','uvicorn','app.main:app','--host','127.0.0.1','--port',String(port)], {
   cwd: resolve('../backend'), windowsHide: true,
-  env: { ...process.env, NEURAL_DATA_DIR: temp, NEURAL_SEED_DEMO: '1' },
+  env: { ...process.env, NEURAL_DATA_DIR: process.env.NEURAL_SMOKE_DATA_DIR || temp, NEURAL_SEED_DEMO: '1' },
   stdio: ['ignore','pipe','pipe']
 })
 let logs = ''
@@ -63,6 +63,25 @@ try {
   await waitFor(()=>dom.window.document.querySelector('.adj-grid button'), 'matrix')
   click('Activity')
   await waitFor(()=>dom.window.document.querySelector('canvas.heatmap') && painted > 0, 'activity heatmap')
+  if (process.env.NEURAL_SMOKE_DATA_DIR) {
+    click('Observations')
+    await waitFor(()=>text().includes('Real Observations Lab') && dom.window.document.querySelector('svg.signal-plot'),
+      'real BOLD signal')
+    const input=dom.window.document.querySelector('input[type="number"]')
+    assert.ok(input, 'time window control')
+    const setter=Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set
+    setter.call(input,'10')
+    input.dispatchEvent(new dom.window.Event('input',{bubbles:true}))
+    input.dispatchEvent(new dom.window.Event('change',{bubbles:true}))
+    await waitFor(()=>text().includes('21.00 s'), 'updated time window')
+    click('Heatmap')
+    await waitFor(()=>dom.window.document.querySelector('canvas.heatmap')?.height===20, 'real parcel heatmap')
+    click('Quality')
+    await waitFor(()=>text().includes('Represented parcels 18 / 20'), 'real quality coverage')
+    click('Provenance')
+    await waitFor(()=>text().includes('atlas_sha256') && text().includes('sub-01_task-arithm_run-01_bold.nii.gz'),
+      'source and processing provenance')
+  }
   console.log('Dashboard DOM smoke test passed against the live API.')
 } finally {
   dom?.window.close()

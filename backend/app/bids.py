@@ -83,11 +83,15 @@ def inspect_bids(root: Path, dataset_id: str, version: str = "unspecified") -> t
             cohort_id=dataset_id, dataset_id=dataset_id, origin=Origin.REAL, sessions=ss,
             modalities=sorted(mods), metadata={"source_row":permitted.get(sub,{})}))
     modalities = sorted({f["modality"] for f in files})
+    references=desc.get("ReferencesAndLinks") or []
+    citation=references[0] if references else ""
+    if not citation or citation.lower().startswith("here will be"):
+        citation=desc.get("HowToAcknowledge") or ", ".join(desc.get("Authors",[]))
     dataset = Dataset(dataset_id=dataset_id, dataset_name=desc.get("Name",dataset_id),
         source_repository="Local BIDS", accession_id=dataset_id,
         version=version,
         doi=desc.get("DatasetDOI"), licence=desc.get("License","unspecified"),
-        citation=desc.get("ReferencesAndLinks",[""])[0] if desc.get("ReferencesAndLinks") else "",
+        citation=citation,
         modalities=modalities, participant_count=len(participants),
         session_count=sum(len(p.sessions) for p in participants), source_uri=root.as_uri(),
         local_path=str(root), ingestion_status="metadata_imported",

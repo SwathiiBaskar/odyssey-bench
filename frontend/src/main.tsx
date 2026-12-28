@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, defaultConfig, type Config, type Dataset, type Participant, type Region, type World, type Matrix } from './types'
 import { Connectivity, Adjacency, Heatmap } from './charts'
+import { ObservationLab } from './ObservationLab'
 import './style.css'
 
 const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Investigator','Hypotheses','Evidence Graph','Experiments','Evaluation','Benchmark','Reports']
@@ -63,15 +64,16 @@ function App() {
         <span className="nav-icon">{symbols[i]}</span>{s}{i>4&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-foot"><span className="status-dot"/> Local research workspace</div>
     </aside>
-    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 01</Badge></header>
+    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 02</Badge></header>
       <div className="content">
-      <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section}</h1>
+      <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section}</h1>
         <p>{({
           'Overview':'Scientific data coverage and reproducible simulation workspace.',
           'Data Sources':'Catalogue, provenance and locally imported BIDS records.',
           'Participants':'Explore individual records and longitudinal session coverage.',
           'Brain Atlas':'Browse the documented Schaefer cortical parcel subset.',
-          'Neural World':'Inspect simulated connectivity and region-level dynamics.'
+          'Neural World':'Inspect simulated connectivity and region-level dynamics.',
+          'Observations':'Explore recorded signals, quality and processing provenance.'
         } as Record<string,string>)[section]||'Planned research capability.'}</p></div>
       {section==='Overview'&&<>
         <div className="metrics">
@@ -91,8 +93,9 @@ function App() {
       {section==='Data Sources'&&<Sources revision={revision}/>}
       {section==='Participants'&&<Participants revision={revision}/>}
       {section==='Brain Atlas'&&<Atlas/>}
+      {section==='Observations'&&<ObservationLab/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}
-      {sections.indexOf(section)>4&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
+      {sections.indexOf(section)>5&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
       </div>
     </main>
   </div>

@@ -6,15 +6,20 @@ from .storage import Store
 from .registry import list_datasets
 from .atlas import regions, children
 from .models import WorldRequest, WorldConfig
+from .observation_routes import router as observation_router
+from .observations import ObservationStore
+from .observation_jobs import recover
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     store = Store()
+    recover(ObservationStore())
     if os.environ.get("NEURAL_SEED_DEMO", "1") == "1" and not store.worlds():
         store.save_world(WorldConfig())
     yield
 
 app = FastAPI(title="Neural World Laboratory", version="1.0.0", lifespan=lifespan)
+app.include_router(observation_router)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
     allow_methods=["GET","POST"], allow_headers=["Content-Type"])
 

@@ -5,7 +5,7 @@
   --teal: #23676a; --amber: #9b612c; --space: 20px;
 }
 * { box-sizing: border-box }
-body { margin: 0; min-width: 760px }
+body { margin: 0; min-width: 320px }
 button, input, select { font: inherit }
 button, select { cursor: pointer }
 button { color: inherit; border: 1px solid var(--line); background: var(--paper); padding: 8px 13px }
@@ -96,9 +96,36 @@ th, td { padding: 10px 9px; border-bottom: 1px solid #e2e9e4; vertical-align: to
 .adj-grid button { border: 0; padding: 0; aspect-ratio: 1; min-width: 0 }
 .heatmap { width: 100%; height: 230px; image-rendering: pixelated; border: 1px solid var(--line) }
 .axis { justify-content: space-between }
+.signal-plot { width: 100%; max-height: 400px; display: block }
+.signal-select { display: flex; flex-wrap: wrap; gap: 5px 14px; max-height: 120px; overflow: auto; margin-bottom: 15px }
+.signal-select label { display: flex; align-items: center; font-weight: 500 }
+.signal-select input { accent-color: var(--teal) }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50% }
+.metadata-view { background: #f5f7f4; border: 1px solid var(--line); padding: 12px; overflow: auto; max-height: 350px; font-size: 12px }
 @media (max-width: 1050px) {
   .app-shell { grid-template-columns: 190px minmax(0,1fr) }
   .content { padding: 24px 20px }.topbar { padding: 0 20px }
   .two-col, .split { grid-template-columns: 1fr }
 }
 
+.coverage-list { display: grid; gap: 6px; margin: 14px 0; }
+.coverage-list > div { display: grid; grid-template-columns: 90px minmax(70px,1fr) 85px; gap: 10px; align-items: center; font-size: 12px; }
+.coverage-track { height: 8px; background: #d8ded9; border-radius: 4px; overflow: hidden; }
+.coverage-track i { display: block; height: 100%; background: #397875; }
+
+@media (max-width: 800px) {
+  .app-shell { display: block }
+  .sidebar { position: static; height: auto; padding: 10px 14px; gap: 8px }
+  .brand { border: 0; padding: 0 }
+  .brand small, .nav-label, .sidebar-foot, .nav-dot { display: none }
+  nav { display: flex; overflow-x: auto; gap: 3px }
+  .nav { white-space: nowrap; padding: 7px 9px; gap: 6px }
+  .content { padding: 18px 14px }
+  .topbar { padding: 0 14px }
+  .panel { padding: 14px }
+  .panel-head { flex-wrap: wrap }
+  .filters label { min-width: 0; flex: 1 1 140px }
+  .tabs { overflow-x: auto }
+  .tabs button { white-space: nowrap }
+  .metrics { grid-template-columns: 1fr }
+}
