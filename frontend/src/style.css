@@ -112,6 +112,21 @@ th, td { padding: 10px 9px; border-bottom: 1px solid #e2e9e4; vertical-align: to
 .coverage-list > div { display: grid; grid-template-columns: 90px minmax(70px,1fr) 85px; gap: 10px; align-items: center; font-size: 12px; }
 .coverage-track { height: 8px; background: #d8ded9; border-radius: 4px; overflow: hidden; }
 .coverage-track i { display: block; height: 100%; background: #397875; }
+.timeline-grid { display: grid; gap: 5px; overflow: auto; align-items: stretch; font-size: 12px; }
+.timeline-row { display: contents; }
+.timeline-grid > span { font-weight: 650; color: var(--muted); padding: 6px; }
+.session-cell { text-align: left; display: grid; gap: 3px; padding: 8px; border-left: 3px solid #8a9b97; }
+.session-cell.complete { border-left-color: #397875; background: #e8f1ed; }
+.session-cell.missing,.session-cell.dropout,.session-cell.withdrawn { border-left-color: #b57240; background: #f7eddd; }
+.session-cell small { overflow-wrap: anywhere; }
+.event-rail { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin: 10px 0; }
+.event-rail button { text-align: left; border-left: 3px solid #397875; }
+.event-rail small { color: var(--muted); margin-right: 8px; }
+.resource-timeline { display: grid; gap: 10px; }
+.resource-timeline > div { display: grid; grid-template-columns: 100px 1fr 90px; gap: 8px; align-items: center; }
+.inline-check { display: flex; align-items: center; gap: 6px; }
+.env-tabs { overflow-x: auto; }
+.env-tabs button { white-space: nowrap; }
 
 @media (max-width: 800px) {
   .app-shell { display: block }
@@ -129,3 +144,6 @@ th, td { padding: 10px 9px; border-bottom: 1px solid #e2e9e4; vertical-align: to
   .tabs button { white-space: nowrap }
   .metrics { grid-template-columns: 1fr }
 }
+.effect-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.effect-table th, .effect-table td { padding: .55rem; border-bottom: 1px solid #d5dfd9; text-align: left; }
+.qc-overlay { max-width: 100%; height: auto; border: 1px solid #d5dfd9; }

@@ -20,6 +20,51 @@ type Quality = { valid_frames?:number; volume_count?:number; valid_regions?:numb
   regions?:{region_id:string;voxels:number;valid_frames:number;tsnr:number|null}[] }
 const colors=['#23676a','#a6602a','#617ca1','#856a91','#51845c','#a04d53']
 
+type Validation = { observation_id:string; report:{qc_id:string;status:string;child_observation_id:string|null;
+  spatial?:{status:string;coverage:{region_id:string;aligned_voxels:number;cause:string}[]};
+  mean_fd_mm?:number;mean_dvars?:number;distortion?:string;eeg?:{channel_count:number}} }
+
+function ValidationPanel({id,onComplete}:{id:string;onComplete:()=>void}) {
+  const [reports,setReports]=useState<Validation[]>([]),[job,setJob]=useState<Job|null>(null)
+  const [error,setError]=useState('')
+  useEffect(()=>{
+    let live=true
+    api<Validation[]>('/observations/'+id+'/validation').then(v=>{if(live)setReports(v)})
+      .catch(e=>{if(live)setError(String(e))})
+    return ()=>{live=false}
+  },[id,job?.status])
+  useEffect(()=>{
+    if(!job||!['queued','running'].includes(job.status))return
+    const timer=setTimeout(()=>api<Job>('/jobs/'+job.job_id).then(j=>{
+      setJob(j)
+      if(j.status==='complete')onComplete()
+      if(j.status==='failed'||j.status==='interrupted')setError(j.error||j.status)
+    }).catch(e=>setError(String(e))),1500)
+    return ()=>clearTimeout(timer)
+  },[job,onComplete])
+  async function validate() {
+    setError('')
+    try {setJob(await api<Job>('/observations/'+id+'/validate',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({motion:true})}))}
+    catch(e){setError(String(e))}
+  }
+  return <><h3>Scientific validation</h3>
+    <button disabled={!!job&&['queued','running'].includes(job.status)} onClick={validate}>Run validation</button>
+    {job&&<p className="chart-note">Validation job · {job.status}</p>}
+    {error&&<div className="state error">{error}</div>}
+    {reports.length===0&&<p className="chart-note">No structured validation report for this artifact yet.</p>}
+    {reports.map(({report:r})=><div key={r.qc_id}>
+      <p><span className="badge">{r.status}</span> {r.qc_id}</p>
+      {r.spatial&&<><img className="qc-overlay" src={'/api/quality-reports/'+r.qc_id+'/overlay'}
+        alt="Registration overlay for independent visual review"/>
+        <p className="chart-note">Mean FD {r.mean_fd_mm?.toFixed(3)} mm · Distortion {r.distortion}</p>
+        {r.spatial.coverage.filter(c=>!c.aligned_voxels).map(c=><p className="chart-note" key={c.region_id}>
+          {c.region_id} · {c.cause}</p>)}</>}
+      {r.child_observation_id&&<p className="chart-note">Derived artifact · {r.child_observation_id}</p>}
+    </div>)}
+  </>
+}
+
 function SignalPlot({data,scale}:{data:WindowData;scale:number}) {
   const [hover,setHover]=useState<number|null>(null)
   const all=data.values.flat().filter((v):v is number=>v!==null).map(v=>v*scale)
@@ -206,6 +251,7 @@ export function ObservationLab() {
           {heatmap.column_ids.length<labels.length&&<p className="chart-note">Showing the first 64 channels.</p>}</>:
           <div className="state">Loading window…</div>)}
         {tab==='Quality'&&<><h3>Measured quality and coverage</h3>
+          <ValidationPanel key={artifact.observation_id} id={artifact.observation_id} onComplete={()=>setRevision(v=>v+1)}/>
           {quality&&modality==='EEG'&&<p className="chart-note">Channels {quality.channel_count??'—'} ·
             {' '}Source bad channels {quality.bad_channel_count??'—'}</p>}
           {quality&&modality==='fMRI'&&<><p className="chart-note">Usable volumes {quality.valid_frames??'—'} / {quality.volume_count??'—'} ·

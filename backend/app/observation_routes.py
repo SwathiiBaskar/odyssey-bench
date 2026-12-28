@@ -105,6 +105,12 @@ def metadata(observation_id: str):
 @router.get("/observations/{observation_id}/quality")
 def quality(observation_id: str):
     store=ObservationStore()
+    if observation_id.startswith("sim-"):
+        from .long_store import LongStore
+        sim=LongStore(store.root).get_doc("sim_observations",observation_id)
+        if not sim:
+            raise HTTPException(404,"Observation not found")
+        return sim.get("quality",{"status":sim["status"]})
     obs=require(store,"observations",observation_id)
     result=dict(obs["quality_metrics"])
     fd_path=store.artifacts/observation_id/"fd.npy"

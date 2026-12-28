@@ -3,9 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { api, defaultConfig, type Config, type Dataset, type Participant, type Region, type World, type Matrix } from './types'
 import { Connectivity, Adjacency, Heatmap } from './charts'
 import { ObservationLab } from './ObservationLab'
+import { EnvironmentLab } from './EnvironmentLab'
 import './style.css'
 
-const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Investigator','Hypotheses','Evidence Graph','Experiments','Evaluation','Benchmark','Reports']
+const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Investigator','Hypotheses','Evidence Graph','Evaluation','Benchmark','Reports']
 const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','◉','⌗','⊕','▥','▦','▤']
 function useResource<T>(path: string | null, revision=0) {
   const [data,setData]=useState<T | null>(null)
@@ -64,16 +65,18 @@ function App() {
         <span className="nav-icon">{symbols[i]}</span>{s}{i>4&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-foot"><span className="status-dot"/> Local research workspace</div>
     </aside>
-    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 02</Badge></header>
+    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 03</Badge></header>
       <div className="content">
-      <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section}</h1>
+      <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section==='Environment'?'Longitudinal Environment Lab':section==='Interventions'?'Intervention Laboratory':section}</h1>
         <p>{({
           'Overview':'Scientific data coverage and reproducible simulation workspace.',
           'Data Sources':'Catalogue, provenance and locally imported BIDS records.',
           'Participants':'Explore individual records and longitudinal session coverage.',
           'Brain Atlas':'Browse the documented Schaefer cortical parcel subset.',
           'Neural World':'Inspect simulated connectivity and region-level dynamics.',
-          'Observations':'Explore recorded signals, quality and processing provenance.'
+          'Observations':'Explore recorded signals, quality and processing provenance.',
+          'Environment':'Inspect and advance persistent synthetic neuroscience scenarios.',
+          'Interventions':'Compare matched synthetic intervention and control branches.'
         } as Record<string,string>)[section]||'Planned research capability.'}</p></div>
       {section==='Overview'&&<>
         <div className="metrics">
@@ -94,8 +97,9 @@ function App() {
       {section==='Participants'&&<Participants revision={revision}/>}
       {section==='Brain Atlas'&&<Atlas/>}
       {section==='Observations'&&<ObservationLab/>}
+      {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section} interventionFirst={section==='Interventions'}/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}
-      {sections.indexOf(section)>5&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
+      {sections.indexOf(section)>7&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
       </div>
     </main>
   </div>
@@ -166,7 +170,7 @@ function WorldView({world:w,worlds,onSelect}:{world:World;worlds:World[];onSelec
     </Panel>
     <Panel title="Generation record" eyebrow="REPRODUCIBILITY"><div className="detail-list">
       {Object.entries(w.config).map(([k,v])=><div key={k}><span>{k.replaceAll('_',' ')}</span><strong>{v}</strong></div>)}
-      <div><span>Spectral radius</span><strong>{w.descriptors[p-1].spectral_radii[s-1].toFixed(4)}</strong></div>
+      <div><span>Spectral radius</span><strong>{w.descriptors[p-1].spectral_radii[s-1]?.toFixed(4)??'Not yet simulated'}</strong></div>
     </div></Panel></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

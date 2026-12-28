@@ -9,6 +9,7 @@ from .models import WorldRequest, WorldConfig
 from .observation_routes import router as observation_router
 from .observations import ObservationStore
 from .observation_jobs import recover
+from .long_routes import router as long_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="Neural World Laboratory", version="1.0.0", lifespan=lifespan)
+app.include_router(long_router)
 app.include_router(observation_router)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
     allow_methods=["GET","POST"], allow_headers=["Content-Type"])
@@ -105,8 +107,17 @@ def inspect_array(store: Store, wid: str, participant: int, session: int, kind: 
     w = require_world(store, wid)
     if participant > w["config"]["participants"] or session > w["config"]["sessions"]:
         raise HTTPException(422, "Participant or session index outside this world")
+    if w.get("longitudinal"):
+        from .long_store import LongStore
+        long=LongStore(store.root)
+        state=long.require(wid)
+        if session*w["config"]["time_steps"]>state["clock"]:
+            raise HTTPException(409,"Session has not completed")
+        values=long.truth_array(wid,participant,session,kind)
+    else:
+        values=store.array(wid,participant,session,kind)
     return {"origin":"SYNTHETIC","visibility":"simulator_inspection","region_ids":w["region_ids"],
-            "participant":participant,"session":session,"values":store.array(wid,participant,session,kind)}
+            "participant":participant,"session":session,"values":values}
 
 @app.get("/api/worlds/{world_id}/structure")
 def structure(world_id: str, participant: int = Query(1,ge=1), session: int = Query(1,ge=1),

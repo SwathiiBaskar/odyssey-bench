@@ -1,0 +1,9 @@
+# Observation lineage and scientific QC
+
+Real recordings retain their original source files. The validation job at `POST /api/observations/{id}/validate` creates a versioned QC report and, when rigid realignment succeeds, a new derived BOLD observation. The parent remains available. Query `/api/observations/{id}/lineage`, `/quality` and `/validation`. Spatial overlays are served at `/api/quality-reports/{qc_id}/overlay`. The CLI equivalent is `python -m app.qc_cli OBSERVATION_ID`.
+
+The report checks coded transforms, orientation, voxel sizes, field of view, coordinate round trips, the saved transform's ability to reproduce atlas labels and parcel coverage. Absent parcels are classified using transformed atlas voxel centres where possible. This analysis cannot establish anatomical registration accuracy. Independent visual review remains required. The available composed transform does not establish separate anatomical alignment quality on its own.
+
+Rigid realignment uses the first volume as reference, a masked two-level SimpleITK mean-squares registration and linear interpolation. Framewise displacement uses a 50 mm rotation radius. The derivative retains every original index and marks FD above 0.5 mm as censored. DVARS and motion arrays are preserved. No verified field map or reverse-phase-encoding acquisition is available, so distortion correction is explicitly unavailable.
+
+EEG validation reads the EDF header and samples, recording channel types, units, sampling rate, montage availability, flatlines, physical-range clipping and high-amplitude counts. No electrode positions are inferred. QC reports and derived artifacts are content/version identified and stored separately from their parents. Synthetic observations are labelled simulated and are never represented as real recordings.

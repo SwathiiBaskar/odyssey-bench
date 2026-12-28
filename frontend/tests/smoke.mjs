@@ -63,6 +63,19 @@ try {
   await waitFor(()=>dom.window.document.querySelector('.adj-grid button'), 'matrix')
   click('Activity')
   await waitFor(()=>dom.window.document.querySelector('canvas.heatmap') && painted > 0, 'activity heatmap')
+  click('Environment')
+  await waitFor(()=>text().includes('Longitudinal Environment Lab'), 'longitudinal laboratory')
+  click('Create or retrieve scenario →')
+  await waitFor(()=>text().includes('Environment overview'), 'created longitudinal world')
+  click('Timeline')
+  await waitFor(()=>text().includes('Participant × session timeline'), 'session timeline')
+  click('Verify replay')
+  await waitFor(()=>text().includes('Replay matched the stored snapshot'), 'deterministic replay')
+  click('Interventions')
+  await waitFor(()=>text().includes('Intervention and negative-control laboratory'), 'intervention lab')
+  click('Run matched comparison and schedule')
+  await waitFor(()=>text().includes('Stored comparisons') &&
+    dom.window.document.querySelector('svg[aria-label="Matched simulated signal trajectories"]'), 'matched comparison')
   if (process.env.NEURAL_SMOKE_DATA_DIR) {
     click('Observations')
     await waitFor(()=>text().includes('Real Observations Lab') && dom.window.document.querySelector('svg.signal-plot'),

@@ -22,7 +22,7 @@ export interface Config {
 export interface World {
   world_id: string; generator_version: string; config: Config; region_ids: string[];
   graph_seed: number; latent_dynamics_seed: number; created_at: string;
-  participants: Participant[]; descriptors: {participant_seed: number; spectral_radii: number[]}[];
+  participants: Participant[]; descriptors: {participant_seed: number|null; spectral_radii: (number|null)[]}[];
 }
 export interface Matrix { values: number[][]; region_ids: string[]; visibility: string }
 export const defaultConfig: Config = {seed:42,participants:4,sessions:3,regions:16,time_steps:160,structural_density:0.25,process_noise:0.12}
