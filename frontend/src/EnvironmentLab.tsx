@@ -358,7 +358,7 @@ export function EnvironmentLab({interventionFirst=false}:{interventionFirst?:boo
             {eventType==='connectivity_change'&&<Select label="Source region" value={sourceRegion}
               options={[{value:'',label:'Self coupling'},...opts(regions)]} onChange={setSourceRegion}/>}
             <label>Reason<input value={eventReason} onChange={e=>setEventReason(e.target.value)}/></label></div>
-          {regionPicker}<button className="primary" disabled={busy}>Schedule event</button></form>
+          {regionPicker}<button className="primary" disabled={busy||!targets.length||!pid}>Schedule event</button></form>
       </Panel>}
       {tab==='Interventions'&&<Panel title="Intervention and negative-control laboratory">
         <form onSubmit={intervene}><div className="filters">
@@ -375,7 +375,7 @@ export function EnvironmentLab({interventionFirst=false}:{interventionFirst?:boo
             options={opts(regions.filter(r=>!targets.includes(r)))} onChange={setControlRegion}/>}
         </div><label className="inline-check"><input type="checkbox" checked={persistent}
           onChange={e=>setPersistent(e.target.checked)}/> Persistent effect</label><h3>Target regions</h3>{regionPicker}
-          <button className="primary" disabled={busy}>Run matched comparison and schedule</button></form>
+          <button className="primary" disabled={busy||!targets.length||!pid}>Run matched comparison and schedule</button></form>
         {comparisons.data?.length?<><h3>Stored comparisons</h3><Select label="Comparison" value={comparison?.comparison_id||''}
           options={comparisons.data.map(c=>({value:c.comparison_id,label:c.comparison_id}))} onChange={setCmpId}/>
           {detail.data&&<><p className="chart-note">Matched noise · {detail.data.participant_id} · {detail.data.region_ids[0]}</p>

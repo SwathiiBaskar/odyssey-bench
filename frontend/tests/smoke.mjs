@@ -72,7 +72,9 @@ try {
   click('Verify replay')
   await waitFor(()=>text().includes('Replay matched the stored snapshot'), 'deterministic replay')
   click('Interventions')
-  await waitFor(()=>text().includes('Intervention and negative-control laboratory'), 'intervention lab')
+  await waitFor(()=>text().includes('Intervention and negative-control laboratory') &&
+    [...dom.window.document.querySelectorAll('button')].some(b=>b.textContent.includes('Run matched comparison and schedule')&&!b.disabled),
+    'intervention lab ready')
   click('Run matched comparison and schedule')
   await waitFor(()=>text().includes('Stored comparisons') &&
     dom.window.document.querySelector('svg[aria-label="Matched simulated signal trajectories"]'), 'matched comparison')
@@ -122,6 +124,24 @@ try {
     await waitFor(()=>text().includes('atlas_sha256') && text().includes('sub-01_task-arithm_run-01_bold.nii.gz'),
       'source and processing provenance')
   }
+  click('Scientific Evidence')
+  await waitFor(()=>text().includes('Object catalogue') && dom.window.document.querySelector('svg.eg-graph') &&
+    dom.window.document.querySelector('.eg-scroll .list-item'),
+    'persistent evidence graph')
+  click('Run synthetic evidence demonstration')
+  await waitFor(()=>text().includes('Hypothesis registry') && text().includes('Demo · method sensitivity'),
+    'synthetic evidence lifecycle')
+  click('Contradictions')
+  await waitFor(()=>text().includes('Contradictory relationships') && text().includes('Method-specific estimate'),
+    'recorded contradictions')
+  click('Claims')
+  await waitFor(()=>text().includes('Claim registry') && text().includes('Demo · estimator comparison'), 'claim history')
+  click('Impact')
+  await waitFor(()=>text().includes('Reassessment queue') && text().includes('Demonstrate upstream metadata review'),
+    'persisted reassessment queue')
+  click('Audit')
+  await waitFor(()=>text().includes('Scientific audit history') && text().includes('INVALIDATION_EXECUTED'),
+    'persistent audit history')
   console.log('Dashboard DOM smoke test passed against the live API.')
 } finally {
   dom?.window.close()

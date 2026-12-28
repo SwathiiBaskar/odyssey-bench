@@ -4,11 +4,12 @@ import { api, defaultConfig, type Config, type Dataset, type Participant, type R
 import { Connectivity, Adjacency, Heatmap } from './charts'
 import { ObservationLab } from './ObservationLab'
 import { EnvironmentLab } from './EnvironmentLab'
+import { ScientificEvidenceLab } from './ScientificEvidenceLab'
 import { ScientificAnalysisLab } from './ScientificAnalysisLab'
 import './style.css'
 
-const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Hypotheses','Evidence Graph','Evaluation','Benchmark','Reports']
-const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','⊕','▥','▦','▤']
+const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Evaluation','Benchmark','Reports']
+const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','▥','▦']
 function useResource<T>(path: string | null, revision=0) {
   const [data,setData]=useState<T | null>(null)
   const [error,setError]=useState('')
@@ -66,7 +67,7 @@ function App() {
         <span className="nav-icon">{symbols[i]}</span>{s}{i>4&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-foot"><span className="status-dot"/> Local research workspace</div>
     </aside>
-    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 04</Badge></header>
+    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 05</Badge></header>
       <div className="content">
       <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section==='Environment'?'Longitudinal Environment Lab':section==='Interventions'?'Intervention Laboratory':section}</h1>
         <p>{({
@@ -78,7 +79,8 @@ function App() {
           'Observations':'Explore recorded signals, quality and processing provenance.',
           'Environment':'Inspect and advance persistent synthetic neuroscience scenarios.',
           'Interventions':'Compare matched synthetic intervention and control branches.'
-          ,'Scientific Analysis':'Process observations, inspect uncertainty, and compare reproducible scientific estimates.'
+          ,'Scientific Evidence':'Trace scientific sources, evidence, hypotheses and claims through a persistent graph.',
+          'Scientific Analysis':'Process observations, inspect uncertainty, and compare reproducible scientific estimates.'
         } as Record<string,string>)[section]||'Planned research capability.'}</p></div>
       {section==='Overview'&&<>
         <div className="metrics">
@@ -100,9 +102,10 @@ function App() {
       {section==='Brain Atlas'&&<Atlas/>}
       {section==='Observations'&&<ObservationLab/>}
       {section==='Scientific Analysis'&&<ScientificAnalysisLab/>}
+      {section==='Scientific Evidence'&&<ScientificEvidenceLab/>}
       {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section} interventionFirst={section==='Interventions'}/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}
-      {['Investigator','Hypotheses','Evidence Graph','Evaluation','Benchmark','Reports'].includes(section)&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
+      {['Investigator','Evaluation','Benchmark','Reports'].includes(section)&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
       </div>
     </main>
   </div>

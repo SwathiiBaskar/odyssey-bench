@@ -154,3 +154,10 @@ th, td { padding: 10px 9px; border-bottom: 1px solid #e2e9e4; vertical-align: to
 .analysis-matrix { display: grid; width: min(100%,480px); margin: auto; gap: 1px; background: #eef1ed }
 .analysis-matrix button { border: 0; padding: 0; aspect-ratio: 1; min-width: 0 }
 .analysis-matrix button:hover { outline: 2px solid #263e40; z-index: 1 }
+
+.eg-layout{display:grid;grid-template-columns:minmax(170px, .85fr) minmax(300px, 2.3fr) minmax(190px,1fr);gap:16px;align-items:start}
+.eg-layout .panel{min-width:0}.eg-scroll{max-height:620px;overflow:auto}.eg-json{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b28;border:1px solid #304455;border-radius:8px;padding:12px;font-size:11px;color:#b9cedd;max-height:420px;overflow:auto}
+.eg-graph{width:100%;min-height:270px;background:#101b28;border:1px solid #304455;border-radius:10px;touch-action:none}.eg-node{cursor:pointer}.eg-node:hover{filter:brightness(1.5)}
+.eg-tags,.eg-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.eg-tags{font-size:12px;color:#a7bdcd}.eg-controls label{display:flex;align-items:center;gap:8px}.eg-form{display:grid;gap:12px}.eg-form label,.eg-layout label{display:grid;gap:5px}.eg-form textarea{min-height:78px;resize:vertical}.eg-muted,.eg-edge{font-size:12px;color:#a8bdce;overflow-wrap:anywhere}.eg-edge{padding:10px 0;border-bottom:1px solid #304455} .eg-tabs{flex-wrap:wrap} .eg-layout details,.eg-scroll details{margin:12px 0}summary{cursor:pointer}
+@media(max-width:1200px){.eg-layout{grid-template-columns:1fr 2fr}.eg-layout>.panel:last-child{grid-column:1/-1}}
+@media(max-width:750px){.eg-layout{grid-template-columns:1fr}.eg-layout>.panel:last-child{grid-column:auto}}
