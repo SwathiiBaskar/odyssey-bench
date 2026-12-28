@@ -60,3 +60,7 @@ The investigator schedules a reasoning task after synthesis. The reasoning servi
 ## Active experiment loop
 
 The active investigation service consumes Increment 7 hypothesis sets and extends the existing investigator store. It ranks persisted candidates, reserves resource units atomically, calls the longitudinal simulator, runs derived observations through the existing analysis service and registers provenance in the existing evidence graph.
+
+## Increment 9: Independent evaluation and reproducible benchmarks
+
+The application now exposes sealed synthetic scenario evaluation, persistent benchmark runs, manifests, trajectories, replay, multidimensional leaderboard profiles and report exports. The evaluator runs after terminal investigation states and is not available through the investigator tool gateway. See `docs/INCREMENT_9_EVALUATION.md` and `docs/ORACLE_ISOLATION.md` for score validity and isolation limits.

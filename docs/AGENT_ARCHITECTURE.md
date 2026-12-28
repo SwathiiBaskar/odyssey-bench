@@ -27,3 +27,7 @@ The registered reason_investigation tool runs after findings synthesis. It persi
 ## Active planning
 
 The active investigation layer extends the existing investigator and consumes Increment 7 reasoning sets. It calls registered application services and the existing simulator. It does not access hidden simulator arrays.
+
+## Increment 9: Independent evaluation and reproducible benchmarks
+
+The application now exposes sealed synthetic scenario evaluation, persistent benchmark runs, manifests, trajectories, replay, multidimensional leaderboard profiles and report exports. The evaluator runs after terminal investigation states and is not available through the investigator tool gateway. See `docs/INCREMENT_9_EVALUATION.md` and `docs/ORACLE_ISOLATION.md` for score validity and isolation limits.

@@ -17,6 +17,9 @@ from .observed_sessions import refresh_observed_sessions
 from .reasoning.routes import router as reasoning_router
 from .active_routes import router as active_router
 from .active_investigation import recover as recover_active
+from .evaluation.routes import router as evaluation_router
+from .benchmark.routes import router as benchmark_router
+from .benchmark.runner import recover as recover_benchmarks
 
 
 @asynccontextmanager
@@ -26,6 +29,7 @@ async def lifespan(app: FastAPI):
     recover(ObservationStore())
     investigator_runtime().recover()
     recover_active()
+    recover_benchmarks()
     if os.environ.get("NEURAL_SEED_DEMO", "1") == "1" and not store.worlds():
         store.save_world(WorldConfig())
     yield
@@ -38,6 +42,8 @@ app.include_router(evidence_router)
 app.include_router(investigator_router)
 app.include_router(reasoning_router)
 app.include_router(active_router)
+app.include_router(evaluation_router)
+app.include_router(benchmark_router)
 app.include_router(observation_router)
 app.add_middleware(
     CORSMiddleware,

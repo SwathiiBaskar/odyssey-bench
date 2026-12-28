@@ -9,6 +9,8 @@ import { ScientificAnalysisLab } from './ScientificAnalysisLab'
 import { InvestigatorLab } from './InvestigatorLab'
 import { ScientificReasoningLab } from './ScientificReasoningLab'
 import { ActiveInvestigationLab } from './ActiveInvestigationLab'
+import { EvaluationLab } from './EvaluationLab'
+import { BenchmarkLab } from './BenchmarkLab'
 import './style.css'
 
 const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Scientific Reasoning','Active Investigation','Evaluation','Benchmark','Reports']
@@ -119,7 +121,8 @@ function App() {
       {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section+focus} focus={focus} interventionFirst={section==='Interventions'}/>}
       {(section==='Investigator'||section==='Reports')&&<InvestigatorLab key={section} reportMode={section==='Reports'} onNavigate={navigate}/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}
-      {['Evaluation','Benchmark'].includes(section)&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
+      {section==='Evaluation'&&<EvaluationLab key={revision}/>}
+      {section==='Benchmark'&&<BenchmarkLab key={revision}/>}
       </div>
     </main>
   </div>
