@@ -76,6 +76,33 @@ try {
   click('Run matched comparison and schedule')
   await waitFor(()=>text().includes('Stored comparisons') &&
     dom.window.document.querySelector('svg[aria-label="Matched simulated signal trajectories"]'), 'matched comparison')
+  click('Scientific Analysis')
+  await waitFor(()=>text().includes('Launch an analysis') &&
+    dom.window.document.querySelector('select option[value^="sim-"]'), 'analysis observations')
+  const source=[...dom.window.document.querySelectorAll('select')].find(s=>s.querySelector('option[value^="sim-"]'))
+  const option=[...source.options].find(o=>o.value.startsWith('sim-') && o.textContent.includes('fMRI'))
+  assert.ok(option,'synthetic fMRI observation')
+  source.value=option.value
+  source.dispatchEvent(new dom.window.Event('change',{bubbles:true}))
+  await waitFor(()=>!([...dom.window.document.querySelectorAll('button')].find(b=>b.textContent.includes('Run scientific analysis'))?.disabled),
+    'analysis source selection')
+  click('Run scientific analysis')
+  await waitFor(()=>text().includes('Analysis record') && text().includes('COMPLETED'), 'persisted analysis')
+  click('Signals')
+  await waitFor(()=>dom.window.document.querySelector('svg[aria-label="Signal trajectories"]'), 'processed signals')
+  click('Quality')
+  await waitFor(()=>dom.window.document.querySelector('svg[aria-label="Timepoint coverage ribbon"]'), 'quality ribbon')
+  click('States')
+  await waitFor(()=>text().includes('Conditional upper 95%'), 'conditional latent uncertainty')
+  click('Functional')
+  await waitFor(()=>dom.window.document.querySelector('.analysis-matrix button') &&
+    dom.window.document.querySelector('svg[aria-label="Connectivity network"]'), 'functional matrix and network')
+  const cell=dom.window.document.querySelector('.analysis-matrix button')
+  cell.click()
+  await waitFor(()=>text().includes('Bootstrap SE'), 'edge uncertainty')
+  click('Effective')
+  await waitFor(()=>text().includes('Directed predictive relationships') &&
+    dom.window.document.querySelector('.analysis-matrix button'), 'directed analysis')
   if (process.env.NEURAL_SMOKE_DATA_DIR) {
     click('Observations')
     await waitFor(()=>text().includes('Real Observations Lab') && dom.window.document.querySelector('svg.signal-plot'),

@@ -10,6 +10,7 @@ from .observation_routes import router as observation_router
 from .observations import ObservationStore
 from .observation_jobs import recover
 from .long_routes import router as long_router
+from .analysis_routes import router as analysis_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,6 +22,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Neural World Laboratory", version="1.0.0", lifespan=lifespan)
 app.include_router(long_router)
+app.include_router(analysis_router)
 app.include_router(observation_router)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
     allow_methods=["GET","POST"], allow_headers=["Content-Type"])
