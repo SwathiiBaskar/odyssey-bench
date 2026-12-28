@@ -1,0 +1,75 @@
+import { JSDOM } from 'jsdom'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { resolve, join, sep } from 'node:path'
+import assert from 'node:assert/strict'
+
+const delay = ms => new Promise(r => setTimeout(r, ms))
+const server = createServer()
+await new Promise(r => server.listen(0, '127.0.0.1', r))
+const port = server.address().port
+await new Promise(r => server.close(r))
+const temp = await mkdtemp(join(tmpdir(), 'neural-ui-'))
+const base = 'http://127.0.0.1:' + port
+const child = spawn(process.env.PYTHON_BIN || 'python', ['-m','uvicorn','app.main:app','--host','127.0.0.1','--port',String(port)], {
+  cwd: resolve('../backend'), windowsHide: true,
+  env: { ...process.env, NEURAL_DATA_DIR: temp, NEURAL_SEED_DEMO: '1' },
+  stdio: ['ignore','pipe','pipe']
+})
+let logs = ''
+child.stdout.on('data', d => { logs += d })
+child.stderr.on('data', d => { logs += d })
+let dom
+async function waitFor(check, label) {
+  for (let i=0;i<150;i++) {
+    try { if (await check()) return } catch { /* Wait for the local server or render. */ }
+    await delay(100)
+  }
+  throw new Error('Timed out: '+label+'\\n'+logs)
+}
+try {
+  await waitFor(async () => (await fetch(base+'/api/health')).ok, 'API startup')
+  const html = await readFile('dist/index.html','utf8')
+  const asset = html.match(/src="([^"]+\.js)"/)?.[1]
+  assert.ok(asset, 'built JavaScript asset')
+  const script = await readFile(join('dist',asset.startsWith('/') ? asset.slice(1) : asset),'utf8')
+  dom = new JSDOM('<!doctype html><div id="root"></div>', { url:base, runScripts:'outside-only', pretendToBeVisual:true })
+  let painted = 0
+  dom.window.HTMLCanvasElement.prototype.getContext = () => ({
+    fillRect: () => { painted++ }, clearRect: () => {}, fillStyle: ''
+  })
+  dom.window.fetch = (path, options) => fetch(new URL(path,base), options)
+  dom.window.eval(script)
+  const text = () => dom.window.document.body.textContent || ''
+  const click = label => {
+    const button = [...dom.window.document.querySelectorAll('button')].find(b=>b.textContent.trim().endsWith(label))
+    assert.ok(button, 'button '+label)
+    button.click()
+  }
+  await waitFor(()=>text().includes('ds002422') && text().includes('w-'), 'overview with live data')
+  click('Data Sources')
+  await waitFor(()=>text().includes('Panikratova'), 'dataset detail')
+  click('Participants')
+  await waitFor(()=>text().includes('Participant coverage') && text().includes('SYNTHETIC'), 'participants')
+  click('Brain Atlas')
+  await waitFor(()=>text().includes('7Networks_LH_Vis_1'), 'atlas')
+  click('Neural World')
+  await waitFor(()=>text().includes('Simulator ground truth') && dom.window.document.querySelector('svg.network-svg'), 'world graph')
+  click('Effective')
+  await waitFor(()=>dom.window.document.querySelector('svg[aria-label="Directed effective connectivity"]'), 'effective graph')
+  click('Matrix')
+  await waitFor(()=>dom.window.document.querySelector('.adj-grid button'), 'matrix')
+  click('Activity')
+  await waitFor(()=>dom.window.document.querySelector('canvas.heatmap') && painted > 0, 'activity heatmap')
+  console.log('Dashboard DOM smoke test passed against the live API.')
+} finally {
+  dom?.window.close()
+  child.kill()
+  if (resolve(temp).startsWith(resolve(tmpdir())+sep+'neural-ui-')) {
+    await delay(500)
+    await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:300})
+  }
+}
+
