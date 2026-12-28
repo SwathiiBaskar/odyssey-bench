@@ -8,10 +8,11 @@ import { ScientificEvidenceLab } from './ScientificEvidenceLab'
 import { ScientificAnalysisLab } from './ScientificAnalysisLab'
 import { InvestigatorLab } from './InvestigatorLab'
 import { ScientificReasoningLab } from './ScientificReasoningLab'
+import { ActiveInvestigationLab } from './ActiveInvestigationLab'
 import './style.css'
 
-const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Scientific Reasoning','Evaluation','Benchmark','Reports']
-const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','≔','▥','▦','▤']
+const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Scientific Reasoning','Active Investigation','Evaluation','Benchmark','Reports']
+const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','≔','⤴','▥','▦','▤']
 function useResource<T>(path: string | null, revision=0) {
   const [data,setData]=useState<T | null>(null)
   const [error,setError]=useState('')
@@ -73,7 +74,7 @@ function App() {
         <span className="nav-icon">{symbols[i]}</span>{s}{i>4&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-foot"><span className="status-dot"/> Local research workspace</div>
     </aside>
-    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 07</Badge></header>
+    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 08</Badge></header>
       <div className="content">
       <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section==='Environment'?'Longitudinal Environment Lab':section==='Interventions'?'Intervention Laboratory':section}</h1>
         <p>{({
@@ -89,6 +90,7 @@ function App() {
           'Scientific Analysis':'Process observations, inspect uncertainty, and compare reproducible scientific estimates.',
           'Investigator':'Plan, execute and audit evidence-backed scientific investigations.',
           'Scientific Reasoning':'Compare competing explanations, uncertainty and scientific revisions.',
+          'Active Investigation':'Choose and execute the next informative synthetic experiment within explicit budgets.',
           'Reports':'Review and export persisted research reports.'
         } as Record<string,string>)[section]||'Planned research capability.'}</p></div>
       {section==='Overview'&&<>
@@ -113,6 +115,7 @@ function App() {
       {section==='Scientific Analysis'&&<ScientificAnalysisLab key={focus} focus={focus}/>}
       {section==='Scientific Evidence'&&<ScientificEvidenceLab key={focus} focusId={focus} onReasoning={id=>navigate('Scientific Reasoning',id)}/>}
       {section==='Scientific Reasoning'&&<ScientificReasoningLab key={focus} focus={focus} onNavigate={navigate}/>}
+      {section==='Active Investigation'&&<ActiveInvestigationLab/>}
       {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section+focus} focus={focus} interventionFirst={section==='Interventions'}/>}
       {(section==='Investigator'||section==='Reports')&&<InvestigatorLab key={section} reportMode={section==='Reports'} onNavigate={navigate}/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}

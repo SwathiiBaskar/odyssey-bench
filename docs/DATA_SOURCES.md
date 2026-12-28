@@ -8,7 +8,7 @@
 
 [PhysioNet EEG Motor Movement/Imagery](https://physionet.org/content/eegmmidb/1.0.0/) v1.0.0 provides 64-channel EEG at 160 Hz and uses the Open Data Commons Attribution licence. The site reports 3.4 GB uncompressed. Its native EDF layout is separate from OpenNeuro BIDS and it does not share participants with those datasets. EEG ingestion is deferred.
 
-Catalogue entries are metadata references. No public recording files are bundled or claimed to be downloaded. Licence and citation information must be retained when using source data.
+Catalogue entries are metadata references. Licence and citation information must be retained when using source data.
 
 ## Selective acquisition
 
@@ -22,4 +22,10 @@ The [OpenNeuro CLI documentation](https://docs.openneuro.org/packages/openneuro-
 Run these from backend. Omit participant and modality options for metadata only. Repeat options to select more participants or modalities. The wrapper invokes the official CLI and DataLad and reports errors directly. It does not claim remote access succeeded until the commands return. For manual retrieval, use openneuro download --snapshot followed by datalad get on selected paths. Keep the snapshot version with imported metadata.
 
 The importer scans locally available recordings, reads participants.tsv, retains source IDs and merges matching JSON sidecars from broad to specific paths. It records a SHA-256 checksum for dataset_description.json. The checksum command can verify individual files. It does not validate BIDS, retrieve remote files automatically, or load full image contents.
+
+## Increment 2 acquisition
+
+The working downloader in `app.fetch_demo` resolves a selective ds002422 v1.1.0 snapshot from the OpenNeuroDatasets tree and OpenNeuro S3. The demonstration uses sub-01 task-arithm run-01 BOLD, T1w, JSON and events. Its source description declares CC0 and DOI 10.18112/openneuro.ds002422.v1.1.0. Cite Panikratova, Tomyshev, Pechenkova and Vlasova. The versioned manifest and local SHA-256 hashes are in data/demo-source-manifest.json.
+
+The atlas is Schaefer et al. 2018, DOI 10.1093/cercor/bhx179, from CBIG. The pinned atlas, centroid table and FSL MNI152 template are verified by Git blob hashes. The independent EEG source is [PhysioNet EEG Motor Movement/Imagery v1.0.0](https://physionet.org/content/eegmmidb/1.0.0/), DOI 10.13026/C28G6P, under ODC Attribution 1.0. The optional downloader verifies S001R01.edf against the published SHA256SUMS manifest.
 

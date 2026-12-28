@@ -499,7 +499,10 @@ def generate(run, root=None, policy=None):
                 scoped_ids = {s["observation_id"] for s in group}
                 for row in db.execute("SELECT id FROM eg_nodes WHERE type='EXPERIMENTAL_OUTCOME'"):
                     outcome = g.node(db, row[0])
-                    refs = set((outcome["metadata"].get("observation_ids") or {}).values())
+                    recorded_refs = outcome["metadata"].get("observation_ids") or {}
+                    refs = (
+                        set(recorded_refs.values()) if isinstance(recorded_refs, dict) else set(recorded_refs)
+                    )
                     if refs and refs <= scoped_ids and outcome["status"] not in BAD:
                         outcomes.append(
                             {

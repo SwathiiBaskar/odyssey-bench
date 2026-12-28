@@ -6,3 +6,7 @@ Branches expand as results arrive. Failed, obsolete or low-coverage observations
 
 Final synthesis checks actual artifacts and evidence. A run with no usable findings is blocked. Longitudinal comparisons require the same participant, dataset, modality, method, configuration and node pair across at least two sessions. They are descriptive estimates without a change significance test.
 
+
+## Active experiment selection
+
+The policy filters infeasible, repeated and unaffordable actions before ranking. It records qualitative discrimination, cost, risk, budget state and deterministic rationale separately.

@@ -260,7 +260,7 @@ class Gateway:
                 AnalysisArgs,
                 lambda a, c, n=name: self.analyse(a, n, c),
                 "Run the scientific analysis service",
-                timeout=180,
+                timeout=300,
             )
         for name in ("get_analysis_status", "get_analysis_result", "inspect_uncertainty"):
             add(name, ById, lambda a, c, n=name: self.analysis_read(a.id, n), "Inspect persisted analysis")
@@ -268,8 +268,13 @@ class Gateway:
         add("trace_provenance", ById, self.trace, "Trace permitted scientific provenance")
         add("inspect_evidence", ById, self.evidence, "Inspect current evidence status")
         add("register_evidence", EvidenceArgs, self.register, "Register or reuse derived evidence")
-        add("reason_investigation", ById, self.reason_investigation,
-            "Assess persisted findings against competing explanations", timeout=180)
+        add(
+            "reason_investigation",
+            ById,
+            self.reason_investigation,
+            "Assess persisted findings against competing explanations",
+            timeout=180,
+        )
         add(
             "retrieve_historical_findings", RecordArgs, self.history, "Retrieve scoped investigation findings"
         )
@@ -321,6 +326,7 @@ class Gateway:
             raise ValueError("Reasoning must be scoped to the current investigation")
         from .store import InvestigationStore
         from ..reasoning.service import generate
+
         run = InvestigationStore(self.root).get(args.id)
         if not run:
             return ToolResult(status="NOT_AVAILABLE", error="Investigation not found")
@@ -465,11 +471,28 @@ class Gateway:
                     "origin": "SYNTHETIC" if simulated else "REAL_SOURCE",
                     "task": raw.get("task"),
                     "acquisition": {
-                        k: (raw.get("acquisition_configuration") or raw.get("acquisition_metadata") or {}).get(k)
-                        for k in ("protocol", "interval", "spatial_resolution_mm", "gain", "offset", "noise",
-                                  "drift", "repetition_time", "sampling_frequency")
-                        if (raw.get("acquisition_configuration") or raw.get("acquisition_metadata") or {}).get(k) is not None
-                    } | {k: raw[k] for k in ("repetition_time", "sampling_frequency") if raw.get(k) is not None},
+                        k: (
+                            raw.get("acquisition_configuration") or raw.get("acquisition_metadata") or {}
+                        ).get(k)
+                        for k in (
+                            "protocol",
+                            "interval",
+                            "spatial_resolution_mm",
+                            "gain",
+                            "offset",
+                            "noise",
+                            "drift",
+                            "repetition_time",
+                            "sampling_frequency",
+                        )
+                        if (
+                            raw.get("acquisition_configuration") or raw.get("acquisition_metadata") or {}
+                        ).get(k)
+                        is not None
+                    }
+                    | {
+                        k: raw[k] for k in ("repetition_time", "sampling_frequency") if raw.get(k) is not None
+                    },
                     "status": raw.get("status") or raw.get("processing_status", "complete"),
                     "checksum": raw.get("checksum"),
                     "node_ids": nodes,
@@ -597,7 +620,7 @@ class Gateway:
         proc.start()
         child.close()
         try:
-            timeout = min(180, context.get("timeout", 180))
+            timeout = min(300, context.get("timeout", 300))
             if not parent.poll(timeout):
                 proc.terminate()
                 raise TimeoutError()
@@ -665,11 +688,7 @@ class Gateway:
                 "artifacts",
             )
         }
-        arrays = (
-            store.arrays(rid, "functional")
-            if doc.get("artifacts", {}).get("functional.npz")
-            else {}
-        )
+        arrays = store.arrays(rid, "functional") if doc.get("artifacts", {}).get("functional.npz") else {}
         weights = arrays.get("w0_weights")
         if weights is not None and weights.ndim == 2:
             mask = np.triu(np.isfinite(weights), 1)
@@ -681,9 +700,17 @@ class Gateway:
                     "finite_pairs": int(mask.sum()),
                 }
                 result["pairs"] = [
-                    {"nodes": [doc["node_ids"][i], doc["node_ids"][j]], "value": float(weights[i, j]),
-                     **{key: float(arrays["w0_" + key][i, j]) if np.isfinite(arrays["w0_" + key][i, j]) else None
-                        for key in ("low", "high", "se", "support") if "w0_" + key in arrays}}
+                    {
+                        "nodes": [doc["node_ids"][i], doc["node_ids"][j]],
+                        "value": float(weights[i, j]),
+                        **{
+                            key: float(arrays["w0_" + key][i, j])
+                            if np.isfinite(arrays["w0_" + key][i, j])
+                            else None
+                            for key in ("low", "high", "se", "support")
+                            if "w0_" + key in arrays
+                        },
+                    }
                     for i, j in list(zip(*np.where(mask)))[:512]
                 ]
         result["quality"] = {

@@ -7,3 +7,7 @@ The service stores hypothesis sets and typed reasoning records in the platform m
 The policy is deterministic and provider independent. It groups by participant, dataset, modality, task, estimator, configuration and sampling units. It never joins independent EEG and fMRI participants. The selected pair is exploratory and is chosen from actual compatible estimates. No signal processing or simulator truth is used by the reasoner.
 
 The API lives under `/api/reasoning` and `/api/investigations/{id}/reasoning`. The workspace provides hypothesis comparison, evidence matrix, predictions, source dependence, uncertainty, causal assumptions, abstention and version history. Reports link to the persisted set.
+
+## Experiment feedback
+
+Usable synthetic experiment observations pass through the existing analysis and evidence graph services. The existing reasoning service creates a scoped set from the computed analyses. Uncalibrated predictions remain qualitative.

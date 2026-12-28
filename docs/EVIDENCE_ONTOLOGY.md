@@ -52,3 +52,8 @@ Source and target types are validated on insertion. Dependencies and revision ch
 | REQUIRES_REASSESSMENT | EVIDENCE, OBSERVATION_VERSION, PROCESSING_OPERATION | CLAIM_VERSION, HYPOTHESIS_VERSION | Correction requires scientific review |
 
 Scientific interpretations may coexist. Provenance links are registered by source services; manual users can link interpretations and knowledge dependencies. Revision links point from the new version to the old version.
+
+
+## Increment 7
+
+Reasoning assessments attach SUPPORTS, CONTRADICTS or QUALIFIES links to existing hypothesis versions when justified. Indeterminate assessments remain reasoning records without a scientific edge.

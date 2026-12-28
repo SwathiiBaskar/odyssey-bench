@@ -23,3 +23,7 @@ The platform projects elapsed session availability into `observed_sessions`. The
 ## Increment 7
 
 The registered reason_investigation tool runs after findings synthesis. It persists a reasoning set and returns its identifier and comparison outcome. The runtime retains budget, lifecycle and audit control.
+
+## Active planning
+
+The active investigation layer extends the existing investigator and consumes Increment 7 reasoning sets. It calls registered application services and the existing simulator. It does not access hidden simulator arrays.
