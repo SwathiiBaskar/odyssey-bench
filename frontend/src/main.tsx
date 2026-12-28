@@ -6,10 +6,12 @@ import { ObservationLab } from './ObservationLab'
 import { EnvironmentLab } from './EnvironmentLab'
 import { ScientificEvidenceLab } from './ScientificEvidenceLab'
 import { ScientificAnalysisLab } from './ScientificAnalysisLab'
+import { InvestigatorLab } from './InvestigatorLab'
+import { ScientificReasoningLab } from './ScientificReasoningLab'
 import './style.css'
 
-const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Evaluation','Benchmark','Reports']
-const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','▥','▦']
+const sections = ['Overview','Data Sources','Participants','Brain Atlas','Neural World','Observations','Environment','Interventions','Scientific Analysis','Investigator','Scientific Evidence','Scientific Reasoning','Evaluation','Benchmark','Reports']
+const symbols = ['◈','▤','♙','◇','⌘','≋','▧','◎','∿','◉','⌗','≔','▥','▦','▤']
 function useResource<T>(path: string | null, revision=0) {
   const [data,setData]=useState<T | null>(null)
   const [error,setError]=useState('')
@@ -49,6 +51,10 @@ function ConfigForm({onGenerate}: {onGenerate:(c:Config)=>Promise<void>}) {
     {error&&<State error={error}/>}<button className="primary" disabled={busy}>{busy?'Generating…':'Generate world'} <span>→</span></button></form>
 }
 function App() {
+  const [focus,setFocus]=useState('')
+  function navigate(sectionName:string,id='') {
+    setFocus(id);setSection(sectionName);window.scrollTo(0,0)
+  }
   const [section,setSection]=useState('Overview')
   const [revision,setRevision]=useState(0)
   const [selected,setSelected]=useState('')
@@ -63,11 +69,11 @@ function App() {
   return <div className="app-shell">
     <aside className="sidebar"><div className="brand"><div className="brand-mark">⌬</div><div><strong>Neural World</strong><small>RESEARCH LABORATORY</small></div></div>
       <div className="nav-label">WORKSPACE</div>
-      <nav>{sections.map((s,i)=><button key={s} className={section===s?'nav active':'nav'} onClick={()=>setSection(s)}>
+      <nav>{sections.map((s,i)=><button key={s} className={section===s?'nav active':'nav'} onClick={()=>navigate(s)}>
         <span className="nav-icon">{symbols[i]}</span>{s}{i>4&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-foot"><span className="status-dot"/> Local research workspace</div>
     </aside>
-    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 05</Badge></header>
+    <main><header className="topbar"><div>Workspace <span>/</span> <strong>{section}</strong></div><Badge tone="teal">Increment 07</Badge></header>
       <div className="content">
       <div className="page-title"><div className="eyebrow">NEUROSCIENCE PLATFORM</div><h1>{section==='Observations'?'Real Observations Lab':section==='Environment'?'Longitudinal Environment Lab':section==='Interventions'?'Intervention Laboratory':section}</h1>
         <p>{({
@@ -80,7 +86,10 @@ function App() {
           'Environment':'Inspect and advance persistent synthetic neuroscience scenarios.',
           'Interventions':'Compare matched synthetic intervention and control branches.'
           ,'Scientific Evidence':'Trace scientific sources, evidence, hypotheses and claims through a persistent graph.',
-          'Scientific Analysis':'Process observations, inspect uncertainty, and compare reproducible scientific estimates.'
+          'Scientific Analysis':'Process observations, inspect uncertainty, and compare reproducible scientific estimates.',
+          'Investigator':'Plan, execute and audit evidence-backed scientific investigations.',
+          'Scientific Reasoning':'Compare competing explanations, uncertainty and scientific revisions.',
+          'Reports':'Review and export persisted research reports.'
         } as Record<string,string>)[section]||'Planned research capability.'}</p></div>
       {section==='Overview'&&<>
         <div className="metrics">
@@ -98,14 +107,16 @@ function App() {
           <tbody>{datasets.data.map(d=><tr key={d.dataset_id}><td>{d.dataset_id}</td><td>{d.modalities.join(', ')}</td><td>{d.participant_count??'Unknown'}</td><td><Badge>{d.ingestion_status}</Badge></td></tr>)}</tbody></table></div>:<State error={datasets.error}/>}</Panel>
       </>}
       {section==='Data Sources'&&<Sources revision={revision}/>}
-      {section==='Participants'&&<Participants revision={revision}/>}
+      {section==='Participants'&&<Participants key={focus} revision={revision} focus={focus}/>}
       {section==='Brain Atlas'&&<Atlas/>}
-      {section==='Observations'&&<ObservationLab/>}
-      {section==='Scientific Analysis'&&<ScientificAnalysisLab/>}
-      {section==='Scientific Evidence'&&<ScientificEvidenceLab/>}
-      {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section} interventionFirst={section==='Interventions'}/>}
+      {section==='Observations'&&<ObservationLab key={focus} focus={focus}/>}
+      {section==='Scientific Analysis'&&<ScientificAnalysisLab key={focus} focus={focus}/>}
+      {section==='Scientific Evidence'&&<ScientificEvidenceLab key={focus} focusId={focus} onReasoning={id=>navigate('Scientific Reasoning',id)}/>}
+      {section==='Scientific Reasoning'&&<ScientificReasoningLab key={focus} focus={focus} onNavigate={navigate}/>}
+      {(section==='Environment'||section==='Interventions')&&<EnvironmentLab key={section+focus} focus={focus} interventionFirst={section==='Interventions'}/>}
+      {(section==='Investigator'||section==='Reports')&&<InvestigatorLab key={section} reportMode={section==='Reports'} onNavigate={navigate}/>}
       {section==='Neural World'&&(world?<WorldView key={world.world_id} world={world} worlds={worlds.data||[]} onSelect={setSelected}/>:<Panel title="Generate a world"><ConfigForm onGenerate={generate}/></Panel>)}
-      {['Investigator','Evaluation','Benchmark','Reports'].includes(section)&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
+      {['Evaluation','Benchmark'].includes(section)&&<Panel title="Planned for a later increment"><State>This section has not been implemented.</State></Panel>}
       </div>
     </main>
   </div>
@@ -125,9 +136,9 @@ function Sources({revision}:{revision:number}) {
       <a href={detail.data.source_uri} target="_blank" rel="noreferrer">Open source catalogue ↗</a>
       <h3>BIDS recording references</h3>{detail.data.files?.length?<div className="file-list">{detail.data.files.map(f=><div key={f.path}>{f.path}</div>)}</div>:<State>No local recording references imported.</State>}</>:<State error={detail.error}/>}</Panel></div>
 }
-function Participants({revision}:{revision:number}) {
+function Participants({revision,focus=''}:{revision:number;focus?:string}) {
   const {data,error}=useResource<Participant[]>('/participants',revision)
-  const [search,setSearch]=useState(''),[cohort,setCohort]=useState(''),[selected,setSelected]=useState('')
+  const [search,setSearch]=useState(''),[cohort,setCohort]=useState(''),[selected,setSelected]=useState(focus)
   if(!data)return <State error={error}/>
   const filtered=data.filter(p=>p.participant_id.toLowerCase().includes(search.toLowerCase())&&(!cohort||p.cohort_id===cohort))
   const p=filtered.find(x=>x.participant_id===selected)||filtered[0]

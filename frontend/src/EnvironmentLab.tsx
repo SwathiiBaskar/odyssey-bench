@@ -133,10 +133,15 @@ function ActivityMap({matrix,selected,onSelect}:{matrix:Matrix;selected:string;o
     <p className="chart-note">Selected {selected} · synthetic latent units</p></>
 }
 
-export function EnvironmentLab({interventionFirst=false}:{interventionFirst?:boolean}) {
+export function EnvironmentLab({interventionFirst=false,focus=''}:{interventionFirst?:boolean;focus?:string}) {
   const [revision,setRevision]=useState(0),[wid,setWid]=useState(''),[tab,setTab]=useState(interventionFirst?'Interventions':'Overview')
   const [error,setError]=useState(''),[busy,setBusy]=useState(false)
   const worlds=useGet<World[]>('/longitudinal/worlds',revision)
+  useEffect(()=>{
+    const w=worlds.data?.find(x=>focus.startsWith(x.world_id+'-p'))
+    const match=focus.match(/-p(\d+)-s(\d+)$/)
+    if(w&&match) {setWid(w.world_id);setP(Number(match[1]));setS(Number(match[2]));setTab('Acquisition')}
+  },[focus,worlds.data])
   const world=worlds.data?.find(w=>w.world_id===wid)||worlds.data?.[0]
   const [p,setP]=useState(1),[s,setS]=useState(1),[region,setRegion]=useState('')
   const atlas=useGet<Region[]>('/atlas/regions',revision)

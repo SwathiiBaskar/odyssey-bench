@@ -12,11 +12,16 @@ from .observation_jobs import recover
 from .long_routes import router as long_router
 from .analysis_routes import router as analysis_router
 from .evidence_routes import router as evidence_router
+from .investigator.routes import router as investigator_router, runtime as investigator_runtime
+from .observed_sessions import refresh_observed_sessions
+from .reasoning.routes import router as reasoning_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     store = Store()
+    refresh_observed_sessions(store.root)
     recover(ObservationStore())
+    investigator_runtime().recover()
     if os.environ.get("NEURAL_SEED_DEMO", "1") == "1" and not store.worlds():
         store.save_world(WorldConfig())
     yield
@@ -25,6 +30,8 @@ app = FastAPI(title="Neural World Laboratory", version="1.0.0", lifespan=lifespa
 app.include_router(long_router)
 app.include_router(analysis_router)
 app.include_router(evidence_router)
+app.include_router(investigator_router)
+app.include_router(reasoning_router)
 app.include_router(observation_router)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
     allow_methods=["GET","POST"], allow_headers=["Content-Type"])

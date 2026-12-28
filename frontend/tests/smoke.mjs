@@ -23,7 +23,7 @@ child.stdout.on('data', d => { logs += d })
 child.stderr.on('data', d => { logs += d })
 let dom
 async function waitFor(check, label) {
-  for (let i=0;i<150;i++) {
+  for (let i=0;i<1200;i++) {
     try { if (await check()) return } catch { /* Wait for the local server or render. */ }
     await delay(100)
   }
@@ -36,6 +36,7 @@ try {
   assert.ok(asset, 'built JavaScript asset')
   const script = await readFile(join('dist',asset.startsWith('/') ? asset.slice(1) : asset),'utf8')
   dom = new JSDOM('<!doctype html><div id="root"></div>', { url:base, runScripts:'outside-only', pretendToBeVisual:true })
+  dom.window.scrollTo = () => {}
   let painted = 0
   dom.window.HTMLCanvasElement.prototype.getContext = () => ({
     fillRect: () => { painted++ }, clearRect: () => {}, fillStyle: ''
@@ -73,6 +74,8 @@ try {
   await waitFor(()=>text().includes('Replay matched the stored snapshot'), 'deterministic replay')
   click('Interventions')
   await waitFor(()=>text().includes('Intervention and negative-control laboratory') &&
+    [...dom.window.document.querySelectorAll('label')].some(l=>l.textContent.includes('Onset tick') &&
+      Number(l.querySelector('input')?.value)>0) &&
     [...dom.window.document.querySelectorAll('button')].some(b=>b.textContent.includes('Run matched comparison and schedule')&&!b.disabled),
     'intervention lab ready')
   click('Run matched comparison and schedule')
@@ -142,6 +145,38 @@ try {
   click('Audit')
   await waitFor(()=>text().includes('Scientific audit history') && text().includes('INVALIDATION_EXECUTED'),
     'persistent audit history')
+  const created=await fetch(base+'/api/worlds/longitudinal',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      config:{seed:781,participants:1,sessions:2,regions:4,time_steps:80},demo_schedule:false,initial_sessions:2})})
+  assert.ok(created.ok,'longitudinal observation fixture')
+  click('Investigator')
+  await waitFor(()=>text().includes('Agent registry') && text().includes('Synthetic longitudinal'),'investigator overview')
+  click('New investigation')
+  await waitFor(()=>text().includes('Configure research objective') && text().includes('Permitted modalities'),'objective form')
+  const invTab = label => {
+    const button=[...dom.window.document.querySelectorAll('.inv-tabs button')].find(b=>b.textContent.trim()===label)
+    assert.ok(button,'investigator tab '+label)
+    button.click()
+  }
+  invTab('Overview')
+  await waitFor(()=>dom.window.document.querySelector('.inv-scenarios article button:not([disabled])'),'scenario controls')
+  const scenario=[...dom.window.document.querySelectorAll('.inv-scenarios article')]
+    .find(a=>a.textContent.includes('Synthetic longitudinal'))
+  assert.ok(scenario,'longitudinal scenario')
+  scenario.querySelector('button').click()
+  await waitFor(()=>text().includes('Research timeline') && text().includes('COMPLETED'),'investigation completed')
+  invTab('Plan')
+  await waitFor(()=>dom.window.document.querySelector('.inv-node'),'dependency graph')
+  dom.window.document.querySelector('.inv-node').click()
+  await waitFor(()=>text().includes('Task inspector') && text().includes('dependencies'),'task details')
+  invTab('Tools')
+  await waitFor(()=>text().includes('list_datasets'),'recorded tool calls')
+  invTab('Memory')
+  await waitFor(()=>text().includes('Cross-investigation memory'),'scoped memory')
+  invTab('Report')
+  await waitFor(()=>text().includes('Scientific findings') && text().includes('Export Markdown'),'research report')
+  await waitFor(()=>text().includes('Longitudinal comparisons') && text().includes('no change significance test'),
+    'longitudinal comparison report')
   console.log('Dashboard DOM smoke test passed against the live API.')
 } finally {
   dom?.window.close()

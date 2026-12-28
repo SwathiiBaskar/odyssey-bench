@@ -171,8 +171,8 @@ function Audit({revision,onFocus}:{revision:number;onFocus:(id:string)=>void}) {
     <label>Actor<select value={actor} onChange={e=>setActor(e.target.value)}><option value="">All</option><option>HUMAN</option><option>SYSTEM</option><option>FUTURE_AGENT</option></select></label><label>Target ID<input value={target} onChange={e=>setTarget(e.target.value)}/></label></div>
     <Notice error={data.error}/><div className="eg-scroll">{data.data?.map(a=><details key={String(a.audit_id)}><summary>{String(a.operation)} · {String(a.timestamp)} · {String(a.actor_type)}</summary><Json value={a}/>{String(a.target).startsWith('eg-')&&<button onClick={()=>onFocus(String(a.target))}>Inspect target</button>}</details>)}</div></Box>
 }
-export function ScientificEvidenceLab() {
-  const [tab,setTab]=useState('Graph'),[focus,setFocus]=useState(''),[revision,setRevision]=useState(0),[error,setError]=useState('')
+export function ScientificEvidenceLab({focusId='',onReasoning}:{focusId?:string;onReasoning?:(id:string)=>void}) {
+  const [tab,setTab]=useState(focusId?'Provenance':'Graph'),[focus,setFocus]=useState(focusId),[revision,setRevision]=useState(0),[error,setError]=useState('')
   const summary=useLoad<Summary>('/evidence-graph/summary',revision)
   const initial=useLoad<Node[]>(summary.data?'/evidence-graph/nodes?type=ANALYSIS_RESULT&limit=1':null,revision)
   const fallback=useLoad<Node[]>(summary.data?'/evidence-graph/nodes?type=OBSERVATION_VERSION&limit=1':null,revision)
@@ -180,6 +180,7 @@ export function ScientificEvidenceLab() {
   function onFocus(id:string){setFocus(id);setTab('Provenance')}
   const bump=()=>setRevision(x=>x+1)
   return <><div className="eg-tags"><span className="badge teal">Persistent scientific graph</span><span>{Object.values(summary.data?.nodes||{}).reduce((a,b)=>a+b,0)} objects</span><span>{Object.values(summary.data?.edges||{}).reduce((a,b)=>a+b,0)} relationships</span></div>
+    {onReasoning&&<div className="eg-controls"><button onClick={()=>onReasoning(focus)}>Explore scientific reasoning →</button></div>}
     <div className="tabs eg-tabs">{['Graph','Provenance','Evidence','Hypotheses','Claims','Contradictions','Impact','Audit'].map(t=><button key={t} className={tab===t?'chosen':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
     <Notice error={error||summary.error}/>
     {tab==='Graph'&&<GraphView summary={summary.data} revision={revision} focus={focus} onFocus={id=>setFocus(id)} onTrace={onFocus}/>}

@@ -50,8 +50,8 @@ function Select({name,value,options,change}:{name:string;value:string;options:{v
 const options=(items:string[])=>items.map(v=>({value:v,label:label(v)}))
 const jsonPost=(body:unknown)=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
 
-export function ScientificAnalysisLab() {
-  const [revision,setRevision]=useState(0),[obs,setObs]=useState(''),[selected,setSelected]=useState('')
+export function ScientificAnalysisLab({focus=''}:{focus?:string}) {
+  const [revision,setRevision]=useState(0),[obs,setObs]=useState(''),[selected,setSelected]=useState(focus)
   const [tab,setTab]=useState('Overview'),[busy,setBusy]=useState(false),[error,setError]=useState('')
   const [method,setMethod]=useState('auto'),[bootstrap,setBootstrap]=useState(40)
   const [task,setTask]=useState(true),[motion,setMotion]=useState(true),[latent,setLatent]=useState(true)

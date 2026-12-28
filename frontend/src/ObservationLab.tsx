@@ -123,7 +123,7 @@ function SignalHeatmap({data,onSelect}:{data:WindowData;onSelect:(id:string)=>vo
       Grey denotes missing data, amber censored frames.</p></>
 }
 
-export function ObservationLab() {
+export function ObservationLab({focus=''}:{focus?:string}) {
   const [acqs,setAcqs]=useState<Acquisition[]>([]),[obs,setObs]=useState<Artifact[]>([])
   const [modality,setModality]=useState('fMRI'),[dataset,setDataset]=useState(''),[participant,setParticipant]=useState('')
   const [session,setSession]=useState(''),[task,setTask]=useState(''),[run,setRun]=useState('')
@@ -132,6 +132,14 @@ export function ObservationLab() {
   const [tab,setTab]=useState('Signals'),[error,setError]=useState(''),[job,setJob]=useState<Job|null>(null)
   const [revision,setRevision]=useState(0),[quality,setQuality]=useState<Quality|null>(null)
   const [heatmap,setHeatmap]=useState<WindowData|null>(null)
+  useEffect(()=>{
+    const o=obs.find(x=>x.observation_id===focus)
+    if(o) {
+      setModality(o.modality);setDataset(o.dataset_id);setParticipant(o.participant_id)
+      setSession(o.session_id);setTask(o.task||'');setRun(o.run||'')
+      setAcqId(o.acquisition_id);setObsId(o.observation_id)
+    }
+  },[focus,obs])
   useEffect(()=>{
     let live=true
     Promise.all([api<Acquisition[]>('/acquisitions'),api<Artifact[]>('/observations')])

@@ -248,6 +248,8 @@ class LongStore(Store):
             event["execution_status"] = result["status"] if result else "scheduled"
             event["execution_result"] = result
         self.put_doc("long_worlds", wid, doc)
+        from .observed_sessions import refresh_observed_sessions
+        refresh_observed_sessions(self.root,wid)
         self._save_world_manifest(doc, meta, truth, config)
         return doc
 
